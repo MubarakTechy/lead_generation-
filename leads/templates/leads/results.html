@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Results</title>
+</head>
+<body>
+
+<h1>Results</h1>
+
+{% for business in results %}
+    <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+        <h3>{{ business.name }}</h3>
+        <p>Phone: {{ business.phone }}</p>
+        <p>Email: {{ business.email }}</p>
+        <p>City: {{ business.city }}</p>
+        <p>Category: {{ business.category }}</p>
+        <p>Website: {{ business.website }}</p>
+    </div>
+{% empty %}
+    <p>No results found</p>
+{% endfor %}
+
+</body>
+</html>
