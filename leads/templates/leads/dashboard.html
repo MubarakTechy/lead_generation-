@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lead Finder</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e0e0e0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #13131f;
+            border-right: 1px solid #1f2937;
+            padding: 24px 16px;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 13px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            text-decoration: none;
+            color: #aaa;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar a:hover { background: #1f2937; color: #fff; }
+        .sidebar a.active { background: #4f46e5; color: #fff; }
+
+        .sidebar .logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 28px;
+            display: block;
+        }
+
+        /* ── Main ── */
+        .main {
+            flex: 1;
+            padding: 32px 28px;
+            overflow-x: hidden;
+        }
+
+        /* ── Search box ── */
+        .search-card {
+            background: #13131f;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .search-card h1 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-row input {
+            flex: 1;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid #2e2e3e;
+            background: #0f1117;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-row input::placeholder { color: #555; }
+
+        .search-row button {
+            padding: 11px 22px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .search-row button:hover { background: #4338ca; }
+
+        /* ── Spinner ── */
+        #spinner {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        #spinner.active { display: flex; }
+
+        .spinner-ring {
+            width: 52px; height: 52px;
+            border: 5px solid #2e2e3e;
+            border-top-color: #4f46e5;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #spinner p { color: #aaa; font-size: 14px; }
+
+        /* ── Actions bar ── */
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .actions-bar a {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-filter { background: #1f2937; color: #facc15; border: 1px solid #facc15; }
+        .btn-all    { background: #1f2937; color: #aaa;    border: 1px solid #374151; }
+        .btn-csv    { background: #064e3b; color: #6ee7b7; border: 1px solid #6ee7b7; }
+        .btn-excel  { background: #1e3a5f; color: #93c5fd; border: 1px solid #93c5fd; }
+
+        .result-label {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .result-label span { color: #fff; font-weight: 600; }
+
+        /* ── Table ── */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #1f2937;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead { background: #1a1a2e; }
+
+        th {
+            padding: 12px 14px;
+            text-align: left;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-top: 1px solid #1a1a2e;
+            vertical-align: middle;
+        }
+
+        tr:hover td { background: #13131f; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-no  { background: #7f1d1d; color: #fca5a5; }
+        .badge-yes { background: #14532d; color: #86efac; }
+
+        .score-high { color: #f97316; font-weight: 700; }
+        .score-mid  { color: #facc15; font-weight: 600; }
+        .score-low  { color: #6b7280; }
+
+        .wa-btn {
+            display: inline-block;
+            background: #25d366;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .wa-btn:hover { background: #1ebe5d; }
+        .no-data { color: #333; font-size: 12px; }
+
+        /* ── Pagination ── */
+        .pagination {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pagination a, .pagination span {
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .pagination a { background: #1f2937; color: #aaa; border: 1px solid #374151; }
+        .pagination a:hover { background: #374151; }
+        .pagination span.current { background: #4f46e5; color: white; }
+        .pagination span.disabled { color: #2e2e3e; }
+
+        /* ── Empty state ── */
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #333;
+        }
+
+        .empty p { font-size: 15px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+
+<!-- Spinner -->
+<div id="spinner">
+    <div class="spinner-ring"></div>
+    <p>Searching leads... please wait</p>
+</div>
+
+<!-- Sidebar: search history -->
+<div class="sidebar">
+    <span class="logo">🔍 LeadFinder</span>
+    <h2>Past Searches</h2>
+
+    {% for q in search_history %}
+        <a href="/leads/dashboard/?q={{ q }}"
+           class="{% if q == active_query %}active{% endif %}">
+            {{ q }}
+        </a>
+    {% empty %}
+        <p style="color:#333; font-size:12px;">No searches yet</p>
+    {% endfor %}
+</div>
+
+<!-- Main content -->
+<div class="main">
+
+    <!-- Search -->
+    <div class="search-card">
+        <h1>Find Business Leads</h1>
+        <form method="POST" action="/leads/search/" id="search-form">
+            {% csrf_token %}
+            <div class="search-row">
+                <input type="text" name="query"
+                       placeholder="e.g. plumbers in Amsterdam, dentists in London"
+                       required>
+                <button type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+
+    {% if active_query %}
+
+    <!-- Actions -->
+    <div class="actions-bar">
+        <a href="?q={{ active_query }}&no_website=1" class="btn-filter">🔥 No Website Only</a>
+        <a href="?q={{ active_query }}" class="btn-all">All Results</a>
+        <a href="/leads/export/csv/?q={{ active_query }}" class="btn-csv">⬇ Export CSV</a>
+        <a href="/leads/export/excel/?q={{ active_query }}" class="btn-excel">⬇ Export Excel</a>
+    </div>
+
+    <p class="result-label">
+        Showing results for: <span>"{{ active_query }}"</span>
+        — {{ page_obj.paginator.count }} leads found
+        {% if only_no_website %} · <span style="color:#fca5a5;">No Website filter ON</span>{% endif %}
+    </p>
+
+    <!-- Table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Business Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Website</th>
+                    <th>Rating</th>
+                    <th>Address</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>WhatsApp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for biz in page_obj %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ biz.name }}</strong></td>
+                    <td>{{ biz.phone|default:"—" }}</td>
+                   <td>
+                {% if biz.email %}
+                    <div>
+                        <a href="mailto:{{ biz.email }}"
+                        style="color:#a78bfa; font-size:12px;">
+                            {{ biz.email }}
+                        </a>
+                        {% if biz.facebook_url %}
+                            <br>
+                            <a href="{{ biz.facebook_url }}" target="_blank"
+                            style="color:#60a5fa; font-size:11px;">
+                                FB Page ↗
+                            </a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <a href="/leads/find-email/{{ biz.id }}/?q={{ active_query }}"
+                    style="
+                        background:#312e81;
+                        color:#a78bfa;
+                        padding:4px 10px;
+                        border-radius:6px;
+                        font-size:12px;
+                        text-decoration:none;
+                    ">
+                        🔍 Find Email
+                    </a>
+                {% endif %}
+            </td>
+                    <td>
+                        {% if biz.website %}
+                            <a href="{{ biz.website }}" target="_blank"
+                               style="color:#60a5fa;">Visit ↗</a>
+                        {% else %}
+                            <span class="no-data">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ biz.rating|default:"—" }}</td>
+                    <td style="max-width:180px; white-space:nowrap;
+                                overflow:hidden; text-overflow:ellipsis;">
+                        {{ biz.address|default:"—" }}
+                    </td>
+                    <td>
+                        {% if biz.lead_score >= 60 %}
+                            <span class="score-high">{{ biz.lead_score }}</span>
+                        {% elif biz.lead_score >= 20 %}
+                            <span class="score-mid">{{ biz.lead_score }}</span>
+                        {% else %}
+                            <span class="score-low">{{ biz.lead_score }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if biz.website %}
+                            <span class="badge badge-yes">Has Website</span>
+                        {% else %}
+                            <span class="badge badge-no">No Website</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if biz.phone %}
+                            <a class="wa-btn"
+                               href="https://wa.me/{{ biz.phone|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}"
+                               target="_blank">Chat</a>
+                        {% else %}
+                            <span class="no-data">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10">
+                        <div class="empty">
+                            <p>No leads found for this search.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?q={{ active_query }}&page={{ page_obj.previous_page_number }}{% if only_no_website %}&no_website=1{% endif %}">← Prev</a>
+        {% else %}
+            <span class="disabled">← Prev</span>
+        {% endif %}
+
+        <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?q={{ active_query }}&page={{ page_obj.next_page_number }}{% if only_no_website %}&no_website=1{% endif %}">Next →</a>
+        {% else %}
+            <span class="disabled">Next →</span>
+        {% endif %}
+    </div>
+
+    {% else %}
+
+    <!-- No search selected yet -->
+    <div class="empty">
+        <p style="font-size:40px;">🔍</p>
+        <p>Search a business above or click a past search on the left.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    document.getElementById('search-form').addEventListener('submit', function () {
+        document.getElementById('spinner').classList.add('active');
+    });
+</script>
+
+</body>
+</html>

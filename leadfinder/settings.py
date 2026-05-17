@@ -9,9 +9,13 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
-
 from pathlib import Path
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
+
+SERPAPI_KEY = os.getenv("SERPAPI_KEY")
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -44,7 +48,6 @@ INSTALLED_APPS = [
 ]
 
 
-SERP_API_KEY = "261fbeb9f3b229393eb736f21dfbacc87d9fc5ffe569556a35f9f1c9e6dc2669"
 GOOGLE_PLACES_API_KEY = "your_google_places_key"
 
 

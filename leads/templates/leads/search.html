@@ -5,14 +5,18 @@
 </head>
 <body>
 
-<h1>Lead Search</h1>
 
-<form method="GET" action="/leads/results/">
-    <input name="city" placeholder="Enter city" />
-    <input name="category" placeholder="Enter category (e.g contractors)" />
 
-    <button type="submit">Search</button>
+   <h1>Search Businesses</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="text" name="query" placeholder="e.g plumbers in Amsterdam">
+
+        <button type="submit">
+            Search
+        </button>
 </form>
-
 </body>
 </html>

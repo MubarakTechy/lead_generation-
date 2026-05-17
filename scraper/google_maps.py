@@ -1,47 +1,51 @@
-import requests
-from bs4 import BeautifulSoup
-
-from leads.models import Business
+from serpapi import GoogleSearch
+from django.conf import settings
 
 
-class GoogleMapsScraper:
+class SerpScraper:
 
     def search(self, query):
 
-        headers = {
-            "User-Agent": "Mozilla/5.0"
+        print(f"\n=== SEARCH: {query} ===")
+
+        # FIX QUERY FORMAT
+        query = query.replace(" in ", " ")
+
+        params = {
+            "engine": "google_maps_search",
+            "q": query,
+            "hl": "en",
+            "api_key": settings.SERPAPI_KEY,
+
+            # 🔥 IMPORTANT: helps return real map results
+            "type": "search"
         }
 
-        url = f"https://www.google.com/search?q={query}"
+        search = GoogleSearch(params)
+        data = search.get_dict()
 
-        response = requests.get(url, headers=headers)
+        print("FULL RESPONSE:", data.keys())
 
-        soup = BeautifulSoup(response.text, "html.parser")
+        if "error" in data:
+            print("SERPAPI ERROR:", data["error"])
+            return []
 
-        results = soup.find_all("h3")
+        results = data.get("local_results") or []
 
-        data = []
+        print("RESULTS FOUND:", len(results))
 
-        for result in results[:10]:
+        businesses = []
 
-            try:
+        for item in results:
 
-                name = result.text
+            businesses.append({
+                "name": item.get("title"),
+                "phone": item.get("phone"),
+                "website": item.get("website"),
+                "rating": item.get("rating"),
+                "address": item.get("address"),
+                "category": item.get("type"),
+                "has_website": bool(item.get("website")),
+            })
 
-                if name:
-
-                    Business.objects.create(
-                        name=name,
-                        city="Amsterdam",
-                        country="Netherlands",
-                        category=query
-                    )
-
-                    data.append(name)
-
-                    print(f"Saved: {name}")
-
-            except Exception as e:
-                print(e)
-
-        return data
+        return businesses[:100]

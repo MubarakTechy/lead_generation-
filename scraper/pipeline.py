@@ -1,33 +1,34 @@
 from scraper.serp import SerpScraper
-from scraper.google_places import GooglePlaces
 from leads.models import Business
 
 class LeadPipeline:
 
     def run(self, query, city="Unknown", country="Unknown"):
 
-        serp = SerpScraper()
-        places = GooglePlaces()
+        scraper = SerpScraper()
+        leads = scraper.search(query)
 
-        results = serp.search(query)
+        saved = 0
 
-        saved = []
+        for lead in leads:
 
-        for r in results:
+            # prevent duplicates
+            if Business.objects.filter(
+                name=lead["name"],
+                website=lead.get("website")
+            ).exists():
+                continue
 
-            enriched = places.enrich(r["name"])
-
-            business = Business.objects.create(
-                name=r["name"],
-                website=r.get("website"),
+            Business.objects.create(
+                name=lead["name"],
+                website=lead.get("website"),
                 city=city,
                 country=country,
                 category=query,
-
-                phone=enriched.get("international_phone_number") if enriched else None,
-                rating=enriched.get("rating") if enriched else None,
+                has_website=bool(lead.get("website")),
+                source="serpapi"
             )
 
-            saved.append(business.name)
+            saved += 1
 
         return saved
