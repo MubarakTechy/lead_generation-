@@ -3,19 +3,387 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home </title>
+    <title>LeadFinder — Find Business Leads Instantly</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; }
+
+        /* Nav */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+
+        .nav-links a {
+            font-size: 14px;
+            padding: 7px 16px;
+            border-radius: 8px;
+            color: #aaa;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .nav-links a:hover { background: #1f2937; color: #fff; }
+
+        .nav-links a.primary {
+            background: #4f46e5;
+            color: #fff;
+            border-color: #4f46e5;
+        }
+
+        .nav-links a.primary:hover { background: #4338ca; }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem 3rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 5px 14px;
+            border-radius: 99px;
+            border: 1px solid #1f2937;
+            color: #888;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #fff;
+            max-width: 600px;
+            margin: 0 auto 1rem;
+        }
+
+        .hero h1 span { color: #4f46e5; }
+
+        .hero p {
+            font-size: 16px;
+            color: #888;
+            max-width: 480px;
+            margin: 0 auto 2rem;
+        }
+
+        .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: #4f46e5; color: #fff; }
+        .btn-primary:hover { background: #4338ca; }
+
+        .btn-secondary {
+            background: transparent;
+            color: #aaa;
+            border-color: #374151;
+        }
+
+        .btn-secondary:hover { background: #1f2937; color: #fff; }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin: 3rem 2rem;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .stat {
+            padding: 1.5rem;
+            text-align: center;
+            border-right: 1px solid #1f2937;
+        }
+
+        .stat:last-child { border-right: none; }
+
+        .stat-num {
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .stat-label { font-size: 13px; color: #555; }
+
+        /* Features */
+        .features { padding: 2rem; }
+
+        .section-label {
+            font-size: 12px;
+            color: #4f46e5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            background: #13131f;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .card h3 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+        .card p { font-size: 13px; color: #666; line-height: 1.6; }
+
+        /* How it works */
+        .how { padding: 2rem; background: #13131f; margin-top: 1rem; }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-top: 1.5rem;
+        }
+
+        .step { display: flex; flex-direction: column; gap: 10px; }
+
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1f2937;
+            border: 1px solid #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4f46e5;
+        }
+
+        .step h4 { font-size: 14px; font-weight: 600; color: #fff; }
+        .step p { font-size: 13px; color: #666; line-height: 1.6; }
+
+        /* CTA bottom */
+        .cta-bottom {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .cta-bottom h2 { font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 0.75rem; }
+        .cta-bottom p { font-size: 15px; color: #666; margin-bottom: 1.5rem; }
+
+        /* Footer */
+        footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #1f2937;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        footer p { font-size: 13px; color: #444; }
+        .footer-links { display: flex; gap: 16px; }
+        .footer-links a { font-size: 13px; color: #444; }
+        .footer-links a:hover { color: #aaa; }
+    </style>
 </head>
 <body>
-    <nav>
-        <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="{% url 'register-page' %}">Sign up</a></li>
-<li><a href="{% url 'login-page' %}">Login</a></li>
-        </ul>
-    </nav>
-    <div>
-        <h1>Welcome to the Home Page</h1>
-        <p>This is the home page of the Lead Finder application.</p>
+
+<nav>
+    <div class="logo">
+        <i class="ti ti-map-search"></i>
+        LeadFinder
     </div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{% url 'login-page' %}">Login</a>
+        <a href="{% url 'register-page' %}" class="primary">Sign up free</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <div class="badge">
+        <i class="ti ti-bolt"></i>
+        Find local businesses instantly
+    </div>
+    <h1>Turn any city into a list of <span>ready-to-contact</span> leads</h1>
+    <p>Search any niche, any location. Get business names, addresses, phones, and emails — exported in one click.</p>
+    <div class="cta">
+        <a href="{% url 'register-page' %}" class="btn btn-primary">
+            <i class="ti ti-rocket"></i>
+            Start for free
+        </a>
+        <a href="{% url 'login-page' %}" class="btn btn-secondary">
+            <i class="ti ti-login"></i>
+            Log in
+        </a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <div class="stat-num">100+</div>
+        <div class="stat-label">Leads per search</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">Any city</div>
+        <div class="stat-label">Worldwide coverage</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">Free</div>
+        <div class="stat-label">No card required</div>
+    </div>
+</div>
+
+<div class="features">
+    <p class="section-label">Features</p>
+    <h2 class="section-title">Everything you need to find clients</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="card-icon" style="background:#1e1b4b; color:#818cf8;">
+                <i class="ti ti-search"></i>
+            </div>
+            <h3>Smart search</h3>
+            <p>Search any niche and city — barbers in London, plumbers in Lagos, dentists in Toronto.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="background:#14532d; color:#86efac;">
+                <i class="ti ti-world-off"></i>
+            </div>
+            <h3>No website filter</h3>
+            <p>Instantly spot businesses without websites — your highest-value prospects.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="background:#78350f; color:#fcd34d;">
+                <i class="ti ti-mail-forward"></i>
+            </div>
+            <h3>Email finder</h3>
+            <p>Auto-scrape contact emails from websites and Facebook pages. No API key needed.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="background:#14532d; color:#86efac;">
+                <i class="ti ti-brand-whatsapp"></i>
+            </div>
+            <h3>WhatsApp outreach</h3>
+            <p>One-click WhatsApp button per lead. Open a chat with any business instantly.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="background:#1e3a5f; color:#93c5fd;">
+                <i class="ti ti-file-spreadsheet"></i>
+            </div>
+            <h3>Export CSV & Excel</h3>
+            <p>Download your leads in one click. Ready for outreach tools or sharing with clients.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon" style="background:#1e1b4b; color:#818cf8;">
+                <i class="ti ti-chart-bar"></i>
+            </div>
+            <h3>Lead scoring</h3>
+            <p>Every lead is automatically scored. No website = hot prospect flagged immediately.</p>
+        </div>
+    </div>
+</div>
+
+<div class="how">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">From search to outreach in minutes</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <h4>Search a niche</h4>
+            <p>Type something like "restaurants in Amsterdam" and hit search.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <h4>Review your leads</h4>
+            <p>See names, addresses, ratings and lead scores in your dashboard.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <h4>Filter no-website leads</h4>
+            <p>One click shows only businesses without a website — your best prospects.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">4</div>
+            <h4>Find emails & reach out</h4>
+            <p>Auto-find emails, hit WhatsApp, or export to CSV and start your outreach.</p>
+        </div>
+    </div>
+</div>
+
+<div class="cta-bottom">
+    <h2>Ready to find your next client?</h2>
+    <p>Create a free account and run your first search in under a minute.</p>
+    <a href="{% url 'register-page' %}" class="btn btn-primary">
+        <i class="ti ti-arrow-right"></i>
+        Get started free
+    </a>
+</div>
+
+<footer>
+    <p>© 2026 LeadFinder. Built by Worbix.</p>
+    <div class="footer-links">
+        <a href="{% url 'login-page' %}">Login</a>
+        <a href="{% url 'register-page' %}">Sign up</a>
+    </div>
+</footer>
+
 </body>
 </html>

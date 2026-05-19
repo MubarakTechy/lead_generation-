@@ -1,18 +1,271 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Register</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — LeadFinder</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #1f2937;
+            background: #13131f;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .card {
+            background: #13131f;
+            border: 1px solid #1f2937;
+            border-radius: 14px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .card-header { margin-bottom: 1.25rem; }
+
+        .card-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .card-header p { font-size: 14px; color: #666; }
+
+        /* Perks list */
+        .perks {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            padding: 14px;
+            background: #0f1117;
+            border-radius: 8px;
+            border: 1px solid #1f2937;
+        }
+
+        .perk {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .perk i { color: #86efac; font-size: 15px; }
+
+        .field { margin-bottom: 1rem; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #aaa;
+            margin-bottom: 6px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap i {
+            position: absolute;
+            left: 11px;
+            font-size: 16px;
+            color: #555;
+            pointer-events: none;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            border-radius: 8px;
+            border: 1px solid #1f2937;
+            background: #0f1117;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        input:focus { border-color: #4f46e5; }
+        input::placeholder { color: #444; }
+
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 0.5rem;
+            transition: background 0.15s;
+        }
+
+        .btn:hover { background: #4338ca; }
+
+        .terms {
+            font-size: 12px;
+            color: #444;
+            text-align: center;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .divider {
+            text-align: center;
+            font-size: 13px;
+            color: #444;
+            margin: 1.25rem 0;
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #818cf8;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .login-link a:hover { color: #a5b4fc; }
+
+        .errorlist {
+            list-style: none;
+            background: #7f1d1d;
+            color: #fca5a5;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+    </style>
 </head>
 <body>
 
-<h2>Create Account</h2>
+<nav>
+    <a href="/" class="logo">
+        <i class="ti ti-map-search"></i>
+        LeadFinder
+    </a>
+</nav>
 
-<form method="POST" action="/api/accounts/register/">
-    <input name="username" placeholder="Username" />
-    <input name="password" type="password" placeholder="Password" />
+<div class="center">
+    <div class="card">
 
-    <button type="submit">Register</button>
-</form>
+        <div class="card-header">
+            <h1>Create your account</h1>
+            <p>Start finding leads for free — no card required</p>
+        </div>
+
+        <div class="perks">
+            <div class="perk">
+                <i class="ti ti-circle-check"></i>
+                100+ leads per search
+            </div>
+            <div class="perk">
+                <i class="ti ti-circle-check"></i>
+                Export CSV & Excel instantly
+            </div>
+            <div class="perk">
+                <i class="ti ti-circle-check"></i>
+                Email finder included
+            </div>
+        </div>
+
+        <form method="POST" action="/api/accounts/register/">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <ul class="errorlist">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="field">
+                <label for="username">Username</label>
+                <div class="input-wrap">
+                    <i class="ti ti-user"></i>
+                    <input id="username" name="username" type="text"
+                           placeholder="Choose a username"
+                           autocomplete="username" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <i class="ti ti-lock"></i>
+                    <input id="password" name="password" type="password"
+                           placeholder="Create a password"
+                           autocomplete="new-password" required>
+                </div>
+            </div>
+
+            <button class="btn" type="submit">
+                <i class="ti ti-rocket"></i>
+                Create account
+            </button>
+
+            <p class="terms">By signing up you agree to our terms of service.</p>
+        </form>
+
+        <div class="divider">Already have an account?</div>
+        <div class="login-link">
+            <a href="{% url 'login-page' %}">Log in →</a>
+        </div>
+
+    </div>
+</div>
 
 </body>
 </html>
